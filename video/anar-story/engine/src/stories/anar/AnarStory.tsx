@@ -75,9 +75,21 @@ const THINK: Pose = { ...STAND, armF: [2.6, 2.2], headTilt: 0.15 };
 const CHEER: Pose = { ...STAND, armF: [2.8, 0.1], armB: [-2.8, -0.1] };
 const POINT: Pose = { ...STAND, armF: [1.5, 0.1] };
 
+// ---------- reel support ----------
+/** square crop of the 1920x1080 world for the 9:16 reel: [centre x, centre y, size] */
+type View = [number, number, number];
+const ViewCtx = React.createContext<View | null>(null);
+const ReelCtx = React.createContext(false);
+const useReel = () => React.useContext(ReelCtx);
+const BOX_TOP = 360;
+const BOX = 1080;
+
 // ---------- base canvas ----------
-const Svg: React.FC<{ children?: React.ReactNode; bg?: string }> = ({ children, bg = C.nightWall }) => (
-  <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" fontWeight={700} style={{ position: "absolute", inset: 0, background: bg }}>
+const Svg: React.FC<{ children?: React.ReactNode; bg?: string }> = ({ children, bg = C.nightWall }) => {
+  const v = React.useContext(ViewCtx);
+  const vb = v ? `${v[0] - v[2] / 2} ${v[1] - v[2] / 2} ${v[2]} ${v[2]}` : `0 0 ${W} ${H}`;
+  return (
+  <svg viewBox={vb} preserveAspectRatio="xMidYMid slice" width="100%" height="100%" fontWeight={700} style={{ position: "absolute", inset: 0, background: bg }}>
     <StickDefs />
     <defs>
       <radialGradient id="pool" cx="50%" cy="50%" r="50%">
@@ -91,7 +103,8 @@ const Svg: React.FC<{ children?: React.ReactNode; bg?: string }> = ({ children, 
     </defs>
     {children}
   </svg>
-);
+  );
+};
 const Blur: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <AbsoluteFill style={{ filter: "blur(14px) brightness(0.5)", transform: "scale(1.08)" }}>{children}</AbsoluteFill>
 );
@@ -113,7 +126,7 @@ const Window: React.FC<{ x: number; y: number; w: number; h: number; day?: boole
 /** dorm room at night: bunk bed left, desk + laptop right */
 const Dorm: React.FC<{ glow?: number; day?: boolean }> = ({ glow = 1, day }) => (
   <Svg bg={day ? "#8d8a7b" : C.nightWall}>
-    <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill={day ? "#5a5348" : C.nightFloor} />
+    <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill={day ? "#5a5348" : C.nightFloor} />
     <Window x={760} y={170} w={420} h={300} day={day} />
     {/* bunk bed */}
     <g stroke={C.ink} strokeWidth={6}>
@@ -259,7 +272,7 @@ const Corridor: React.FC<{ walkT?: number; think?: number; bulb?: number; kids?:
   return (
     <Svg bg={C.stairCream}>
       <rect x={0} y={0} width={W} height={160} fill="#e4dcc6" />
-      <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill="#b9b1a0" />
+      <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill="#b9b1a0" />
       {Array.from({ length: 12 }).map((_, i) => <rect key={i} x={40 + i * 150} y={470} width={130} height={460} fill={i % 2 ? "#6f8aa8" : "#5f7a98"} stroke={C.ink} strokeWidth={4} />)}
       {kids && [0, 1, 2].map((i) => (
         <g key={i}>
@@ -290,7 +303,7 @@ const Corridor: React.FC<{ walkT?: number; think?: number; bulb?: number; kids?:
 /** principal's office: desk, whiteboard with wifi sketch */
 const Office: React.FC<{ point?: number; shake?: number; money?: number }> = ({ point = 0, shake = 0, money = 0 }) => (
   <Svg bg="#6a5a48">
-    <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill="#3f3226" />
+    <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill="#3f3226" />
     <Window x={1340} y={160} w={420} h={300} day />
     <rect x={260} y={170} width={640} height={380} fill="#f1efe6" stroke={C.ink} strokeWidth={8} />
     <g stroke={C.alertRed} strokeWidth={10} fill="none" opacity={point}>
@@ -365,7 +378,7 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
 /** airport: phone with eSIM card, family video call */
 const Airport: React.FC<{ t: number }> = ({ t }) => (
   <Svg bg="#c9d2da">
-    <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill="#8d969e" />
+    <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill="#8d969e" />
     <rect x={120} y={120} width={720} height={260} fill="#1a1e24" stroke={C.ink} strokeWidth={8} />
     {["ТОКИО", "СЕУЛ", "БЭЭЖИН"].map((c, i) => (
       <g key={c}>
@@ -394,7 +407,7 @@ const Airport: React.FC<{ t: number }> = ({ t }) => (
 /** home with mom, a heavy tuition bill */
 const Home: React.FC<{ t: number }> = ({ t }) => (
   <Svg bg="#5a4436">
-    <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill="#3a2a20" />
+    <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill="#3a2a20" />
     <Window x={1300} y={180} w={400} h={300} day />
     <ellipse cx={900} cy={560} rx={700} ry={420} fill="url(#pool)" opacity={0.6} />
     <Stick x={760} floor={FLOOR} scale={0.85} look={MOM} pose={{ ...STAND, lean: 0.12 * (1 - t), headTilt: 0.2 * (1 - t) }} />
@@ -427,7 +440,7 @@ const PaperClose: React.FC<{ kind: "scholar" | "llc"; stamp: number; team?: numb
     </g>
     {team > 0 && [0, 1, 2, 3].map((i) => (
       <g key={i} opacity={ramp(team, i * 0.15, i * 0.15 + 0.2)}>
-        <Stick x={150 + i * 140 + (i > 1 ? 1300 : 0)} floor={1060} scale={0.55} look={i === 0 ? ANAR : PASSENGERS[i]} pose={CHEER} />
+        <Stick x={[420, 560, 1360, 1500][i]} floor={1060} scale={0.55} look={i === 0 ? ANAR : PASSENGERS[i]} pose={CHEER} />
       </g>
     ))}
   </Svg>
@@ -439,10 +452,10 @@ const Dawn: React.FC<{ t: number }> = ({ t }) => {
   const x = interpolate(t, [0, 1], [300, 1200]);
   return (
     <Svg bg="#2b1c26">
-      <rect x={0} y={0} width={W} height={FLOOR} fill="#3b2433" />
+      <rect x={-400} y={-800} width={W + 800} height={FLOOR + 800} fill="#3b2433" />
       <circle cx={1500} cy={FLOOR} r={220} fill="#ffb46a" opacity={0.9} />
       <ellipse cx={1500} cy={FLOOR} rx={900} ry={420} fill="url(#pool)" />
-      <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill="#1c130d" />
+      <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill="#1c130d" />
       <Stick x={x} floor={FLOOR} scale={sc} look={ANAR} pose={walk((x - 300) / walkCycle(0.9, sc), 0.9)} />
     </Svg>
   );
@@ -452,7 +465,7 @@ const Dawn: React.FC<{ t: number }> = ({ t }) => {
 const Hero: React.FC<{ t: number; name?: boolean }> = ({ t, name }) => (
   <Svg bg={C.nightWall}>
     <ellipse cx={960} cy={560} rx={700} ry={420} fill="url(#pool)" opacity={0.6} />
-    <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill={C.nightFloor} />
+    <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill={C.nightFloor} />
     <Stick x={960} floor={FLOOR} scale={1.05} look={ANAR} pose={t > 0.3 ? { ...STAND, armF: [0.9, 1.6], armB: [-0.9, -1.6] } : STAND} />
     {name && <text x={960} y={160} textAnchor="middle" fontFamily={FONT.title} fontSize={110} fill="white" opacity={ramp(t, 0.05, 0.25)}>АНАР-ЭРДЭНЭ</text>}
   </Svg>
@@ -461,7 +474,7 @@ const Hero: React.FC<{ t: number; name?: boolean }> = ({ t, name }) => (
 /** money envelopes handed to classmates */
 const Salary: React.FC<{ t: number }> = ({ t }) => (
   <Svg bg={C.nightWall}>
-    <rect x={0} y={FLOOR} width={W} height={H - FLOOR} fill={C.nightFloor} />
+    <rect x={0} y={FLOOR} width={W} height={H - FLOOR + 800} fill={C.nightFloor} />
     <ellipse cx={960} cy={500} rx={700} ry={400} fill="url(#pool)" opacity={0.4} />
     <Stick x={500} floor={FLOOR} scale={0.85} look={ANAR} pose={{ ...STAND, armF: [1.4, 0.2] }} />
     {[0, 1, 2].map((i) => {
@@ -482,6 +495,8 @@ const Salary: React.FC<{ t: number }> = ({ t }) => (
 // ---------- overlays ----------
 const Captions: React.FC = () => {
   const frame = useCurrentFrame();
+  const reel = useReel();
+  const maxChars = reel ? 17 : 22;
   const n = START.findIndex((s, i) => i < LEN.length && frame >= s && frame < START[i + 1]);
   if (n < 0) return null;
   const words = WORDS[n].map((w) => ({ text: w.text.trim(), at: START[n] + Math.round((w.startMs / 1000) * 30) }));
@@ -490,7 +505,7 @@ const Captions: React.FC = () => {
   for (const w of words) {
     cur.push(w);
     const chars = cur.map((c) => c.text).join(" ").length;
-    if (/[.,?!:]$/.test(w.text) || cur.length >= 4 || chars > 22) {
+    if (/[.,?!:]$/.test(w.text) || cur.length >= 4 || chars > maxChars) {
       pages.push(cur);
       cur = [];
     }
@@ -500,7 +515,7 @@ const Captions: React.FC = () => {
   if (!page) return null;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <div style={{ position: "absolute", top: "79%", width: "100%", textAlign: "center", fontFamily: FONT.cap, fontWeight: 900, fontSize: 62, color: "white", WebkitTextStroke: "6px #000", paintOrder: "stroke fill", textShadow: "0 5px 12px rgba(0,0,0,0.6)", lineHeight: 1.1 }}>
+      <div style={{ position: "absolute", top: reel ? BOX_TOP + BOX + 60 : "79%", left: reel ? 40 : 0, right: reel ? 40 : 0, textAlign: "center", fontFamily: FONT.cap, fontWeight: 900, fontSize: reel ? 66 : 62, color: "white", WebkitTextStroke: "6px #000", paintOrder: "stroke fill", textShadow: "0 5px 12px rgba(0,0,0,0.6)", lineHeight: 1.1 }}>
         {page.filter((w) => frame >= w.at).map((w, i) => {
           const s = interpolate(frame - w.at, [0, 3], [1.08, 1], { extrapolateRight: "clamp" });
           return (
@@ -527,9 +542,10 @@ const HUD_STAGES: [number, number, string, string][] = [
 const Hud: React.FC = () => {
   const frame = useCurrentFrame();
   const s = [...HUD_STAGES].reverse().find((h) => frame >= h[0]) ?? HUD_STAGES[0];
+  const reel = useReel();
   return (
     <AbsoluteFill style={{ fontFamily: FONT.mono, textShadow: "0 2px 8px rgba(0,0,0,0.8)", pointerEvents: "none" }}>
-      <div style={{ position: "absolute", left: 56, top: 44 }}>
+      <div style={{ position: "absolute", left: reel ? 48 : 56, top: reel ? 150 : 44, transform: reel ? "scale(0.85)" : undefined, transformOrigin: "top left" }}>
         <div style={{ color: C.hudRed, fontSize: 24, fontWeight: 800, letterSpacing: 4 }}>● НАС {s[1]}</div>
         <div style={{ color: "white", fontSize: 44, fontWeight: 800, lineHeight: 1.1 }}>{s[2]}</div>
         <div style={{ color: "#c9c4b4", fontSize: 20, fontWeight: 700, letterSpacing: 4 }}>{s[3]}</div>
@@ -542,12 +558,13 @@ const Hud: React.FC = () => {
 const Milestone: React.FC<{ label: string; text: string; at: number; until: number }> = ({ label, text, at, until }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const reel = useReel();
   if (frame < at || frame > until) return null;
   const s = pop(frame, at, fps, 320, 16);
   const park = ramp(frame, at + 45, at + 58);
   const scale = interpolate(s, [0, 1], [1.5, 1]) * interpolate(park, [0, 1], [1, 0.55]);
   return (
-    <div style={{ position: "absolute", right: interpolate(park, [0, 1], [560, 50]), top: interpolate(park, [0, 1], [300, 40]), transformOrigin: "top right", transform: `scale(${scale}) rotate(-4deg)`, background: C.paper, border: `5px solid ${C.ink}`, boxShadow: "10px 12px 0 rgba(0,0,0,0.45)", padding: "18px 34px 22px", opacity: Math.min(1, s * 2) }}>
+    <div style={{ position: "absolute", right: interpolate(park, [0, 1], reel ? [110, 40] : [560, 50]), top: interpolate(park, [0, 1], reel ? [BOX_TOP + 300, 150] : [300, 40]), transformOrigin: "top right", transform: `scale(${scale}) rotate(-4deg)`, background: C.paper, border: `5px solid ${C.ink}`, boxShadow: "10px 12px 0 rgba(0,0,0,0.45)", padding: "18px 34px 22px", opacity: Math.min(1, s * 2) }}>
       <div style={{ fontFamily: FONT.mono, fontWeight: 800, fontSize: 24, letterSpacing: 4, color: C.alertRed }}>{label}</div>
       <div style={{ fontFamily: FONT.title, fontSize: 84, lineHeight: 1.02, color: C.ink, whiteSpace: "nowrap" }}>{text}</div>
     </div>
@@ -558,12 +575,17 @@ const Milestone: React.FC<{ label: string; text: string; at: number; until: numb
 const Big: React.FC<{ text: string; at: number; until: number; y?: number; color?: string; size?: number }> = ({ text, at, until, y = 420, color = C.capYellow, size = 190 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const reel = useReel();
+  if (reel) {
+    y = BOX_TOP + y;
+    size = Math.round(size * 0.68);
+  }
   if (frame < at || frame > until) return null;
   const s = pop(frame, at, fps, 260, 12);
   const out = ramp(frame, until - 6, until);
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <div style={{ position: "absolute", top: y - size * 0.6, width: "100%", textAlign: "center", fontFamily: FONT.title, fontSize: size, lineHeight: 1, color, WebkitTextStroke: "12px #130f0b", paintOrder: "stroke fill", textShadow: "0 12px 0 #130f0b", transform: `scale(${s * (1 - 0.3 * out)}) rotate(-4deg)`, opacity: 1 - out }}>
+      <div style={{ position: "absolute", top: y - size * 0.6, width: "100%", textAlign: "center", fontFamily: FONT.title, fontSize: size, lineHeight: 1, color, WebkitTextStroke: `${reel ? 9 : 12}px #130f0b`, paintOrder: "stroke fill", textShadow: "0 12px 0 #130f0b", transform: `scale(${s * (1 - 0.3 * out)}) rotate(-4deg)`, opacity: 1 - out }}>
         {text}
       </div>
     </AbsoluteFill>
@@ -585,7 +607,7 @@ const Stamp: React.FC<{ text: string; at: number; until: number; color?: string 
 };
 
 // ---------- shots (hard cuts) ----------
-type Shot = { at: number; render: (dur: number) => React.ReactNode };
+type Shot = { v: View; at: number; render: (dur: number) => React.ReactNode };
 const T = (dur: number) => {
   const frame = useCurrentFrame();
   return Math.min(1, frame / Math.max(1, dur));
@@ -596,52 +618,60 @@ const Wrap: React.FC<{ dur: number; f: (t: number) => React.ReactNode; from?: nu
 };
 const SHOTS: Shot[] = [
   // hook
-  { at: 0, render: (d) => <Wrap dur={d} from={1.12} to={1.0} f={() => <Dorm />} /> },
-  { at: st(1) + 50, render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="code" t={t} />} /> },
-  { at: st(2), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="search" t={t} />} /> },
-  { at: st(3), render: (d) => <Wrap dur={d} f={(t) => <Hero t={t} />} /> },
-  { at: wf(3, 5), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="llc" stamp={ramp(t, 0.3, 0.45)} />} /> },
-  { at: st(4), render: (d) => <Wrap dur={d} f={(t) => <Router t={t} subs={t * 40} />} /> },
-  { at: wf(4, 9), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="gen" t={t} />} /> },
-  { at: wf(4, 12), render: (d) => <Wrap dur={d} f={() => <PaperClose kind="scholar" stamp={1} />} /> },
-  { at: st(5), render: (d) => <Wrap dur={d} from={1.0} to={1.1} f={(t) => <Hero t={t} name />} /> },
+  { v: [1380, 560, 1080], at: 0, render: (d) => <Wrap dur={d} from={1.12} to={1.0} f={() => <Dorm />} /> },
+  { v: [960, 500, 1520], at: st(1) + 50, render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="code" t={t} />} /> },
+  { v: [960, 500, 1520], at: st(2), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="search" t={t} />} /> },
+  { v: [960, 560, 1100], at: st(3), render: (d) => <Wrap dur={d} f={(t) => <Hero t={t} />} /> },
+  { v: [960, 560, 1300], at: wf(3, 5), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="llc" stamp={ramp(t, 0.3, 0.45)} />} /> },
+  { v: [1180, 560, 1500], at: st(4), render: (d) => <Wrap dur={d} f={(t) => <Router t={t} subs={t * 40} />} /> },
+  { v: [960, 500, 1520], at: wf(4, 9), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="gen" t={t} />} /> },
+  { v: [960, 560, 1300], at: wf(4, 12), render: (d) => <Wrap dur={d} f={() => <PaperClose kind="scholar" stamp={1} />} /> },
+  { v: [960, 560, 1100], at: st(5), render: (d) => <Wrap dur={d} from={1.0} to={1.1} f={(t) => <Hero t={t} name />} /> },
   // 10th grade
-  { at: st(6), render: (d) => <Wrap dur={d} f={(t) => <Corridor walkT={t} kids={false} />} /> },
-  { at: st(7), render: (d) => <Wrap dur={d} f={(t) => <Corridor walkT={1} think={ramp(t, 0.2, 0.35) * (1 - ramp(t, 0.7, 0.78))} bulb={ramp(t, 0.78, 0.86)} />} /> },
-  { at: st(8), render: (d) => <Wrap dur={d} f={() => <LaptopClose screen="matrix" t={0} />} /> },
-  { at: st(9), render: (d) => <Wrap dur={d} f={(t) => <Salary t={t} />} /> },
-  { at: st(10), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="code" t={t} />} /> },
-  { at: wf(10, 11), render: (d) => <Wrap dur={d} f={() => <LaptopClose screen="matrix" t={0} />} /> },
+  { v: [640, 600, 1200], at: st(6), render: (d) => <Wrap dur={d} f={(t) => <Corridor walkT={t} kids={false} />} /> },
+  { v: [1050, 560, 1500], at: st(7), render: (d) => <Wrap dur={d} f={(t) => <Corridor walkT={1} think={ramp(t, 0.2, 0.35) * (1 - ramp(t, 0.7, 0.78))} bulb={ramp(t, 0.78, 0.86)} />} /> },
+  { v: [960, 500, 1520], at: st(8), render: (d) => <Wrap dur={d} f={() => <LaptopClose screen="matrix" t={0} />} /> },
+  { v: [1000, 560, 1500], at: st(9), render: (d) => <Wrap dur={d} f={(t) => <Salary t={t} />} /> },
+  { v: [960, 500, 1520], at: st(10), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="code" t={t} />} /> },
+  { v: [960, 500, 1520], at: wf(10, 11), render: (d) => <Wrap dur={d} f={() => <LaptopClose screen="matrix" t={0} />} /> },
   // IWNL
-  { at: st(11), render: (d) => <Wrap dur={d} f={(t) => <Corridor walkT={t} think={ramp(t, 0.6, 0.8)} kids={false} />} /> },
-  { at: st(12), render: (d) => <Wrap dur={d} f={() => <LaptopClose screen="loading" t={0} />} /> },
-  { at: wf(12, 4), render: (d) => <Wrap dur={d} f={(t) => <Office point={ramp(t, 0.15, 0.4)} />} /> },
-  { at: st(13), render: (d) => <Wrap dur={d} f={(t) => <Router t={t} subs={Math.pow(t, 1.6) * 600} />} /> },
+  { v: [640, 600, 1200], at: st(11), render: (d) => <Wrap dur={d} f={(t) => <Corridor walkT={t} think={ramp(t, 0.6, 0.8)} kids={false} />} /> },
+  { v: [960, 500, 1520], at: st(12), render: (d) => <Wrap dur={d} f={() => <LaptopClose screen="loading" t={0} />} /> },
+  { v: [1000, 560, 1500], at: wf(12, 4), render: (d) => <Wrap dur={d} f={(t) => <Office point={ramp(t, 0.15, 0.4)} />} /> },
+  { v: [1180, 560, 1500], at: st(13), render: (d) => <Wrap dur={d} f={(t) => <Router t={t} subs={Math.pow(t, 1.6) * 600} />} /> },
   // 11th grade
-  { at: st(14), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="ai" t={t * 1.6} />} /> },
-  { at: wf(14, 4), render: (d) => <Wrap dur={d} f={(t) => <Office point={0} money={ramp(t, 0.3, 0.7)} />} /> },
-  { at: st(15), render: (d) => <Wrap dur={d} f={(t) => <Airport t={t} />} /> },
-  { at: st(16), render: (d) => <Wrap dur={d} f={(t) => <Stage t={t} />} /> },
+  { v: [960, 500, 1520], at: st(14), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="ai" t={t * 1.6} />} /> },
+  { v: [1000, 560, 1500], at: wf(14, 4), render: (d) => <Wrap dur={d} f={(t) => <Office point={0} money={ramp(t, 0.3, 0.7)} />} /> },
+  { v: [880, 560, 1600], at: st(15), render: (d) => <Wrap dur={d} f={(t) => <Airport t={t} />} /> },
+  { v: [1060, 560, 1500], at: st(16), render: (d) => <Wrap dur={d} f={(t) => <Stage t={t} />} /> },
   // scholarship
-  { at: st(17), render: (d) => <Wrap dur={d} f={(t) => <Home t={t} />} /> },
-  { at: st(18), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="gen" t={t * 1.4} />} /> },
-  { at: wf(18, 12), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="scholar" stamp={ramp(t, 0.1, 0.25)} />} /> },
-  { at: st(19), render: (d) => <Wrap dur={d} f={() => <Dorm day />} /> },
+  { v: [980, 560, 1200], at: st(17), render: (d) => <Wrap dur={d} f={(t) => <Home t={t} />} /> },
+  { v: [960, 500, 1520], at: st(18), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="gen" t={t * 1.4} />} /> },
+  { v: [960, 560, 1300], at: wf(18, 12), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="scholar" stamp={ramp(t, 0.1, 0.25)} />} /> },
+  { v: [1100, 560, 1300], at: st(19), render: (d) => <Wrap dur={d} f={() => <Dorm day />} /> },
   // ending
-  { at: st(20), render: (d) => <Wrap dur={d} f={(t) => <Hero t={t} />} /> },
-  { at: wf(20, 5), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="llc" stamp={ramp(t, 0.15, 0.3)} team={ramp(t, 0.55, 0.95)} />} /> },
-  { at: st(21), render: (d) => <Wrap dur={d} from={1.0} to={1.04} f={(t) => <Dawn t={t} />} /> },
+  { v: [960, 560, 1100], at: st(20), render: (d) => <Wrap dur={d} f={(t) => <Hero t={t} />} /> },
+  { v: [960, 560, 1300], at: wf(20, 5), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="llc" stamp={ramp(t, 0.15, 0.3)} team={ramp(t, 0.55, 0.95)} />} /> },
+  { v: [1000, 560, 1500], at: st(21), render: (d) => <Wrap dur={d} from={1.0} to={1.04} f={(t) => <Dawn t={t} />} /> },
 ];
 
-export const AnarStory: React.FC = () => {
+export const AnarStory: React.FC<{ reel?: boolean }> = ({ reel = false }) => {
   const frame = useCurrentFrame();
   return (
+    <ReelCtx.Provider value={reel}>
     <AbsoluteFill style={{ background: "black" }}>
       {SHOTS.map((s, i) => {
         const dur = (SHOTS[i + 1]?.at ?? ANAR_TOTAL) - s.at;
         return (
           <Sequence key={i} from={s.at} durationInFrames={dur}>
-            {s.render(dur)}
+            {reel ? (
+              <ViewCtx.Provider value={s.v}>
+                <AbsoluteFill style={{ filter: "blur(26px) brightness(0.42)", transform: "scale(1.15)" }}>{s.render(dur)}</AbsoluteFill>
+                <div style={{ position: "absolute", left: 0, top: BOX_TOP, width: BOX, height: BOX, overflow: "hidden", boxShadow: "0 20px 60px rgba(0,0,0,0.7)" }}>{s.render(dur)}</div>
+              </ViewCtx.Provider>
+            ) : (
+              s.render(dur)
+            )}
           </Sequence>
         );
       })}
@@ -675,5 +705,7 @@ export const AnarStory: React.FC = () => {
       {/* fade out the last second */}
       <AbsoluteFill style={{ background: "black", opacity: interpolate(frame, [ANAR_TOTAL - 24, ANAR_TOTAL - 2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), pointerEvents: "none" }} />
     </AbsoluteFill>
+    </ReelCtx.Provider>
   );
 };
+export const AnarReel: React.FC = () => <AnarStory reel />;

@@ -1,6 +1,6 @@
-# Анар-Эрдэнийн түүх (landscape, ~2:17)
+# Анар-Эрдэнийн түүх (~2:17, landscape + Instagram reel)
 
-A 1920×1080, 30 fps narrated life-story video built with the
+Two compositions, both 30 fps: `AnarStory` (1920×1080 landscape) and `AnarReel` (1080×1920 Instagram reel: each shot is a square crop of the scene over a blurred copy of itself, with the HUD, cards and captions kept clear of the Instagram UI). It is a narrated life-story video built with the
 [claude-stickman-shorts](https://github.com/SyedBahjat/claude-stickman-shorts) Remotion engine (house style: stick
 figures, muted palette, hard cuts, push-ins, word-synced captions). The voice is ElevenLabs Sodtsetseg, in Mongolian.
 
@@ -22,7 +22,7 @@ The rendered MP4 is not committed.
 ./setup.sh                      # clones the engine into .engine/, copies the story in, npm install, typecheck
 cd .engine
 # (optional) regenerate the voice:  ELEVENLABS_API_KEY=... python3 stories/anar/voice_ts.py
-npx remotion render src/index.ts AnarStory out/raw.mp4 --crf=20
+npx remotion render src/index.ts AnarStory out/raw.mp4 --crf=20   # or AnarReel for the 9:16 reel
 python3 ../audio.py stories/anar/timeline.json public/captions out/bed.wav
 ffmpeg -i out/raw.mp4 -i out/bed.wav -filter_complex \
   "[0:a][1:a]amix=inputs=2:normalize=0,loudnorm=I=-17:TP=-1.5:LRA=11[a]" \
