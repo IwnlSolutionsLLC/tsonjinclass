@@ -152,21 +152,22 @@ def typing(t0, t1, seed):
 
 
 # big text / stamps / milestones (match AnarStory.tsx)
-for at in (6 / FPS, wf(3, 2), wf(4, 12), wf(10, 1), wf(13, 3), wf(18, 13), wf(20, 2), wf(21, 12)):
+for at in (2 / FPS, wf(2, 3), wf(3, 1), wf(10, 1), wf(13, 3), wf(18, 13), wf(20, 2), wf(21, 12)):
     whoosh(at, seed=int(at * 10))
     hit(at, 0.28)
 hit(wf(8, 9), 0.18)
+hit(wf(4, 3), 0.4)  # hook: ХААСАН stamp on the first project
 hit(wf(10, 14), 0.45)  # ХААСАН stamp
 place(tone(220, 1.2, decay=0.5, fend=110), wf(10, 14) + 0.05, 0.08)
 for at in (wf(8, 1), wf(13, 13), st(15), wf(18, 13), wf(20, 5)):
     ding(at)
 # typing under laptop shots
-typing(st(1) + 50 / FPS, en(1), 1)
-typing(st(2), st(2) + 1.2, 2)
+typing(wf(3, 5), wf(3, 8), 1)
+typing(wf(3, 8), wf(3, 8) + 1.2, 2)
 typing(st(10), wf(10, 11), 3)
 typing(st(18), wf(18, 12), 4)
 # paper stamps
-for at in (wf(3, 5) + 0.3 * 1.0, wf(20, 5) + 0.6):
+for at in (st(2) + 0.25, wf(2, 2) + 0.6, wf(20, 5) + 0.6):
     hit(at, 0.2)
 # crowd cheer on stage launch
 c0 = st(16) + (en(16) - st(16)) * 0.45

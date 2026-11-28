@@ -55,7 +55,7 @@ const en = (n: number) => START[n - 1] + LEN[n - 1][0];
 const wf = (n: number, i: number) => st(n) + Math.round((WORDS[n - 1][Math.min(i, WORDS[n - 1].length - 1)].startMs / 1000) * 30);
 
 const YELLOW: string[][] = [
-  ["ТАВАН", "КОД"], ["YOUTUBE", "GOOGLE-ЭЭС", "ЗҮРХ"], ["ДОЛООН", "IWNL", "SOLUTIONS", "LLC"], ["ESIM-ИЙН", "AI-ТАЙ", "ЗУУН", "ТЭТГЭЛЭГ"],
+  ["ДОЛООН"], ["КОМПАНИТАЙ", "ЗУУН", "ҮНЭГҮЙ"], ["ХОЁРХОН", "КОД", "YOUTUBE-ЭЭС"], ["БҮТЭЛГҮЙТСЭН", "БҮХ", "ӨӨРЧИЛСӨН"],
   ["АНАР-ЭРДЭНИЙН"], ["АРАВДУГААР", "ДОТУУР"], ["ТӨСӨЛ", "ЯАГААД"], ["MATRIX", "976", "КРИНЖ"], ["AI", "ЦАЛИН"],
   ["ДОЛОО", "ХОНОГТ", "ХААСАН"], ["ЗОГСООГҮЙ", "АСУУДАЛ"], ["УДААН", "ЗАХИРАЛТАЙ", "WI-FI"], ["IWNL", "NEVER", "LOSE", "ОРЛОГО"],
   ["AI", "САНХҮҮЖИЛТ"], ["IWNL", "TRAVEL", "ESIM"], ["IWNL-ЭЭ", "ГАЙХСАН"], ["ЭЭЖИЙГЭЭ", "ЧӨЛӨӨЛӨХ"], ["AI-ГАА", "ЗУУН", "ТЭТГЭЛЭГ"],
@@ -531,8 +531,10 @@ const Captions: React.FC = () => {
 
 /** top-left HUD: age / grade / place */
 const HUD_STAGES: [number, number, string, string][] = [
-  [0, 15, "10-Р АНГИ", "ДОТУУР БАЙР"],
-  [st(3), 17, "IWNL SOLUTIONS", "УЛААНБААТАР"],
+  [0, 17, "IWNL SOLUTIONS LLC", "ӨНӨӨДӨР"],
+  [st(3), 15, "10-Р АНГИ", "ДОТУУР БАЙР"],
+  [wf(4, 4), 16, "IWNL", "СУРГУУЛЬ"],
+  [st(5), 17, "IWNL SOLUTIONS", "УЛААНБААТАР"],
   [st(6), 15, "10-Р АНГИ", "ДОТУУР БАЙР"],
   [st(11), 16, "10-Р АНГИ", "СУРГУУЛЬ"],
   [st(14), 16, "11-Р АНГИ", "IWNL AI"],
@@ -618,14 +620,14 @@ const Wrap: React.FC<{ dur: number; f: (t: number) => React.ReactNode; from?: nu
 };
 const SHOTS: Shot[] = [
   // hook
-  { v: [1380, 560, 1080], at: 0, render: (d) => <Wrap dur={d} from={1.12} to={1.0} f={() => <Dorm />} /> },
-  { v: [960, 500, 1520], at: st(1) + 50, render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="code" t={t} />} /> },
-  { v: [960, 500, 1520], at: st(2), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="search" t={t} />} /> },
-  { v: [960, 560, 1100], at: st(3), render: (d) => <Wrap dur={d} f={(t) => <Hero t={t} />} /> },
-  { v: [960, 560, 1300], at: wf(3, 5), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="llc" stamp={ramp(t, 0.3, 0.45)} />} /> },
-  { v: [1180, 560, 1500], at: st(4), render: (d) => <Wrap dur={d} f={(t) => <Router t={t} subs={t * 40} />} /> },
-  { v: [960, 500, 1520], at: wf(4, 9), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="gen" t={t} />} /> },
-  { v: [960, 560, 1300], at: wf(4, 12), render: (d) => <Wrap dur={d} f={() => <PaperClose kind="scholar" stamp={1} />} /> },
+  { v: [960, 560, 1100], at: 0, render: (d) => <Wrap dur={d} from={1.15} to={1.0} f={(t) => <Hero t={Math.min(1, t * 3)} />} /> },
+  { v: [960, 560, 1300], at: st(2), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="llc" stamp={ramp(t, 0.12, 0.3)} />} /> },
+  { v: [960, 560, 1300], at: wf(2, 2), render: (d) => <Wrap dur={d} f={(t) => <PaperClose kind="scholar" stamp={ramp(t, 0.25, 0.45)} />} /> },
+  { v: [1380, 560, 1080], at: st(3), render: (d) => <Wrap dur={d} from={1.1} to={1.0} f={() => <Dorm />} /> },
+  { v: [960, 500, 1520], at: wf(3, 5), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="code" t={t} />} /> },
+  { v: [960, 500, 1520], at: wf(3, 8), render: (d) => <Wrap dur={d} f={(t) => <LaptopClose screen="search" t={t * 1.5} />} /> },
+  { v: [960, 500, 1520], at: st(4), render: (d) => <Wrap dur={d} f={() => <LaptopClose screen="matrix" t={0} />} /> },
+  { v: [1180, 560, 1500], at: wf(4, 4), render: (d) => <Wrap dur={d} f={(t) => <Router t={t} subs={Math.pow(t, 1.5) * 300} />} /> },
   { v: [960, 560, 1100], at: st(5), render: (d) => <Wrap dur={d} from={1.0} to={1.1} f={(t) => <Hero t={t} name />} /> },
   // 10th grade
   { v: [640, 600, 1200], at: st(6), render: (d) => <Wrap dur={d} f={(t) => <Corridor walkT={t} kids={false} />} /> },
@@ -685,9 +687,10 @@ export const AnarStory: React.FC<{ reel?: boolean }> = ({ reel = false }) => {
       <Milestone label="2026–2027" text="100% ТЭТГЭЛЭГ" at={wf(18, 13)} until={en(19) + 10} />
       <Milestone label="17 НАС" text="IWNL SOLUTIONS LLC" at={wf(20, 5)} until={en(21)} />
       {/* big facts */}
-      <Big text="15 НАС" at={6} until={wf(1, 4)} />
-      <Big text="17 НАС" at={wf(3, 2)} until={wf(3, 5)} y={250} />
-      <Big text="100% ТЭТГЭЛЭГ" at={wf(4, 12)} until={en(4) + 4} size={150} />
+      <Big text="17 НАС" at={-5} until={en(1) + 3} y={230} size={220} />
+      <Big text="100% ҮНЭГҮЙ" at={wf(2, 3)} until={en(2) + 2} size={150} y={860} />
+      <Big text="15 НАС" at={wf(3, 1)} until={wf(3, 5)} />
+      <Stamp text="ХААСАН" at={wf(4, 3)} until={wf(4, 4) - 1} />
       <Big text="КРИНЖ" at={wf(8, 9)} until={en(8) + 4} y={620} size={150} color={C.hudRed} />
       <Big text="7 ХОНОГ" at={wf(10, 1)} until={wf(10, 8)} />
       <Stamp text="ХААСАН" at={wf(10, 14)} until={en(10) + 14} />
